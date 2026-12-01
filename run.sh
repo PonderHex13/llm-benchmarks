@@ -40,6 +40,11 @@ echo "unloading all models ..."
 lemonade unload >/dev/null 2>&1 || curl -sf -X POST "$LEMONADE_BASE_URL/unload" >/dev/null
 sleep 2
 echo "loading $MODEL ..."
+# LOAD_ARGS: Lemonade load options for models that need them, e.g. a big model on 16 GB:
+#   LOAD_ARGS="--ctx-size 32768 --llamacpp-args '-ctk q8_0 -ctv q8_0'" ./run.sh <model>
+if [ -n "${LOAD_ARGS:-}" ]; then
+  eval "lemonade load \"$MODEL\" $LOAD_ARGS" >/dev/null || { echo "lemonade load failed"; exit 1; }
+fi
 curl -sf --max-time 600 "$LEMONADE_BASE_URL/chat/completions" -H 'Content-Type: application/json' \
   -d "{\"model\":\"$MODEL\",\"messages\":[{\"role\":\"user\",\"content\":\"Say OK\"}],\"max_tokens\":16}" >/dev/null \
   || { echo "model did not answer a test request"; exit 1; }
@@ -49,7 +54,7 @@ if [ "${WITH_CODER:-0}" = 1 ]; then
     -d "{\"model\":\"$CODER\",\"messages\":[{\"role\":\"user\",\"content\":\"hi\"}],\"max_tokens\":4}" >/dev/null && echo "also loaded $CODER"
 fi
 mkdir -p "logs/$MODEL"
-{ echo "date: $(date -Is)"; echo "with_coder: ${WITH_CODER:-0}"
+{ echo "date: $(date -Is)"; echo "with_coder: ${WITH_CODER:-0}"; echo "load_args: ${LOAD_ARGS:-}"
   awk '{printf "vram_used_gb: %.2f\n", $1/1073741824}' <(cat /sys/class/drm/card*/device/mem_info_vram_used | sort -n | tail -1)
   awk '{printf "gtt_used_gb: %.2f\n", $1/1073741824}' <(cat /sys/class/drm/card*/device/mem_info_gtt_used | sort -n | tail -1)
   ps -o args= -C llama-server | sed 's/^/server: /'; } > "logs/$MODEL/load-$(date +%m%d-%H%M).txt"
