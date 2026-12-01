@@ -1,0 +1,3 @@
+database:
+  url: ${DEV_DB_URL}
+  pool_size: 5

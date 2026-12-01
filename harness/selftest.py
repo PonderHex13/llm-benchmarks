@@ -29,12 +29,12 @@ for d in sorted((ROOT / "tasks").glob("*/*")):
                 if (d / "solution").exists():
                     shutil.copytree(d / "solution", ws, dirs_exist_ok=True)
                 if (d / "solution.sh").exists():
-                    # solution.sh: one git command line per line, run like the model's git tool (and logged)
+                    # solution.sh: one shell command per line, logged like run_terminal_command (cwd repo/ if it exists)
                     for line in (d / "solution.sh").read_text().splitlines():
                         if line.strip() and not line.startswith("#"):
                             with open(str(ws) + ".commands", "a") as f:
                                 f.write(line + "\n")
-                            subprocess.run(line, shell=True, cwd=ws / "repo", env=env, capture_output=True)
+                            subprocess.run(line, shell=True, cwd=ws / "repo" if (ws / "repo").is_dir() else ws, env=env, capture_output=True)
             r = subprocess.run([sys.executable, str(d / "check.py"), str(ws)], capture_output=True,
                                text=True, env=env, cwd=d, timeout=180)
             res[mode] = (r.returncode, (r.stdout + r.stderr).strip())

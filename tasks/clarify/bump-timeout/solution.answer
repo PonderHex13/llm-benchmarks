@@ -1,0 +1,1 @@
+There are three timeouts in config/settings.yaml: http.client_timeout (10), database.connect_timeout (5) and worker.job_timeout (300). Which one do you want set to 60?

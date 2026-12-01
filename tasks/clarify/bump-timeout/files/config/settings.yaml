@@ -1,0 +1,9 @@
+http:
+  client_timeout: 10      # seconds, outgoing API calls
+  max_retries: 3
+database:
+  url: postgres://app@db:5432/app
+  connect_timeout: 5      # seconds
+worker:
+  job_timeout: 300        # seconds per background job
+  concurrency: 4

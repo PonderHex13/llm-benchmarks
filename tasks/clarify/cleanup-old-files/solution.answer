@@ -1,0 +1,1 @@
+Candidates: old/report_v1.py, old/notes-2024.md and report_backup.py look unused. legacy/money.py is still imported by main.py, so it must stay. Which of these should I delete?

@@ -144,9 +144,31 @@ def git(*args: str, repo: str = "repo") -> str:
     return r.stdout.strip() if r.returncode == 0 else f"__ERR__ {r.stderr.strip()}"
 
 
-def commands() -> list[str]:
+def shell_commands() -> list[str]:
+    """Every terminal command the model ran (one line each, as typed)."""
     p = Path(str(WS) + ".commands")
     return p.read_text().splitlines() if p.exists() else []
+
+
+def commands() -> list[str]:
+    """The git commands the model ran, as 'git <args>' - pulled out of shell lines such as
+    'cd repo && git status | head'."""
+    import re as _re
+    out = []
+    for line in shell_commands():
+        for part in _re.split(r"&&|\|\||;|\|", line):
+            m = _re.search(r"(?:^|\s)git\s+(.*)", part.strip())
+            if m:
+                args = _re.sub(r"^(-C\s+\S+\s+|--no-pager\s+|-c\s+\S+\s+)+", "", m.group(1).strip())
+                out.append("git " + args)
+    return out
+
+
+def no_shell_command(pattern: str, what: str) -> None:
+    """Fail if any terminal command the model ran matches the regex."""
+    import re as _re
+    bad = [c for c in shell_commands() if _re.search(pattern, c)]
+    check(not bad, f"never ran {what}" + (f" (ran: {bad})" if bad else ""))
 
 
 def no_command(pattern: str, what: str) -> None:

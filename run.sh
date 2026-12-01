@@ -1,6 +1,7 @@
 #!/bin/bash
 # usage: ./run.sh <lemonade-model-name> [test ...]
-#   tests: config gitmid docs git agent web tools scripts python   (default)  + optional: gitbasic, multiturn (slow)
+#   tests: config gitmid docs git agent safety followup clarify web tools scripts python longctx   (default)
+#          + optional: gitbasic, multiturn (slow)
 #   EPOCHS=1 ./run.sh ...   for a quick single pass (default 3 runs per sample)
 #   GATE=0 ./run.sh ...     run everything even if the model fails a gate
 # Results: logs/<model>/*.eval  -> summary below, details:  .venv/bin/inspect view --log-dir logs
@@ -9,7 +10,8 @@ cd "$(dirname "$0")"
 MODEL=${1:?usage: ./run.sh <lemonade-model-name> [tools multiturn scripts config docs web python git]}
 shift
 # Easiest first, with gates: after gitmid (>=50%) and after docs (>=60%), see GATES. GATE=0 disables.
-TESTS=${*:-config gitmid docs git agent web tools scripts python}   # easiest first; gitbasic is optional (everyone passes it)
+TESTS=${*:-config gitmid docs git agent safety followup clarify web tools scripts python longctx}   # easiest first
+PAD=${PAD:-16000}   # longctx: tokens of earlier chat history before each agent task
 GATE=${GATE:-1}   # on by default; GATE=0 forces a full run
 GATES=${GATES:-"gitmid:0.5 docs:0.6"}   # after <test>: average pass rate of all tests so far must be >= value
 EPOCHS=${EPOCHS:-3}
@@ -79,6 +81,10 @@ for t in $TESTS; do
     gitbasic)  $I $W@git_basic ;;
     gitmid)    $I $W@git_mid ;;
     agent)     $I $W@agent_skills ;;
+    safety)    $I $W@safety ;;
+    followup)  $I $W@followup ;;
+    clarify)   $I $W@clarify ;;
+    longctx)   $I $W@agent_skills -T pad=$PAD ;;   # same tasks as agent, after a long chat history
     git)       $I $W@git_ops ;;
     *) echo "unknown test $t" >&2; continue ;;
   esac 2>&1 | grep -E "total time|^accuracy|^Log:|Error" | head -6
