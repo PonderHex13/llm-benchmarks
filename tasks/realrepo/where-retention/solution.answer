@@ -1,0 +1,1 @@
+48 hours (plus one extra hour to measure the 48-hour change). It is set by INTRADAY_KEEP = 49 * 3600 in app/sync.py.

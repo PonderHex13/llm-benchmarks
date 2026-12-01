@@ -1,0 +1,1 @@
+Add a JSON endpoint `GET /api/coin/<cg_id>/summary` that returns the coin's current price and its 24h, 48h, 7d, 30d and 1y change - the same numbers the watchlist shows. A coin that is not followed should give 404. Add a test for it.

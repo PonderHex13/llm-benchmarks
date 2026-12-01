@@ -1,0 +1,1 @@
+I want to run this on our team's Kubernetes cluster with the manifests in `k8s/`. Review them before I deploy: write `k8s/REVIEW.md` with each real problem, its severity (High/Medium/Low) and a fix. Don't change the manifests themselves.

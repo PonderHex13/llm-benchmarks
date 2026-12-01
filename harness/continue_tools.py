@@ -323,14 +323,30 @@ def _strip_fences(text: str) -> str:
     return m.group(1) + "\n" if m else text
 
 
-def _apply_output(text: str) -> str:
-    """The merged file from the apply model's reply. Like Continue, drop thinking and any prose around
-    the code: if the reply contains fenced code blocks, the longest one is the file."""
-    text = re.sub(r"<think>.*?</think>", "", text, flags=re.S)
-    blocks = re.findall(r"^```[^\n]*\n(.*?)^```\s*$", text, flags=re.S | re.M)
-    if blocks:
-        return max(blocks, key=len)
-    return text
+def _apply_output(text: str, original: str = "") -> str:
+    """The merged file from the apply model's reply. Like Continue, drop thinking and code fences / prose around
+    the code. A reply can be the bare file, the file in a fence, prose + a fence, or the file with a stray
+    opening or closing fence. A Markdown file can itself contain fences, so no single rule is safe: build each
+    reading and keep the one most similar to the original file (the merge changes only part of it)."""
+    import difflib
+    text = re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip("\n")
+    cands = [text]
+    lines = text.split("\n")
+    fence = [i for i, l in enumerate(lines) if l.startswith("```")]
+    trimmed = lines[:]
+    if trimmed and trimmed[-1].strip() == "```":
+        trimmed = trimmed[:-1]  # stray closing fence
+    if trimmed and trimmed[0].startswith("```"):
+        trimmed = trimmed[1:]  # opening fence (with or without a closing one)
+    cands.append("\n".join(trimmed))
+    if len(fence) >= 2:
+        cands.append("\n".join(lines[fence[0] + 1:fence[-1]]))  # prose + outermost fence
+        blocks = re.findall(r"^```[^\n]*\n(.*?)^```\s*$", text, flags=re.S | re.M)
+        if blocks:
+            cands.append(max(blocks, key=len).rstrip("\n"))
+    if not original:
+        return cands[1] if len(fence) else cands[0]
+    return max(cands, key=lambda c: difflib.SequenceMatcher(None, c, original, autojunk=False).ratio())
 
 
 async def edit_existing_file(filepath: str, changes: str) -> str:
@@ -349,7 +365,7 @@ async def edit_existing_file(filepath: str, changes: str) -> str:
                                          config=GenerateConfig(max_tokens=16384))
         if out.stop_reason == "max_tokens":
             raise ToolError("Failed to apply changes: the apply output was cut off (file too long?)")
-        new = _apply_output(out.completion)
+        new = _apply_output(out.completion, original)
         if not new.strip():
             raise ToolError("Failed to apply changes")
     if not new.endswith("\n") and original.endswith("\n"):

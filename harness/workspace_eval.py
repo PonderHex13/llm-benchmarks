@@ -71,7 +71,7 @@ def load_suite(suite: str, git_note: bool) -> list[Sample]:
 
 # Bump when a harness change can change results (tools, prompts, limits, scoring). summary.py then marks
 # every older log as stale. Cosmetic changes (comments, docs) don't need a bump.
-HARNESS_VERSION = "3"
+HARNESS_VERSION = "4"  # 4: apply step parses fences robustly (stray ``` no longer left in files)
 
 
 def suite_hash(suite: str) -> str:
@@ -219,7 +219,8 @@ def run_check():
 
 # ---------------------------------------------------------------- tasks
 
-def _suite_task(suite: str, epochs: int, git: bool = False, pad: int = 0, rules: bool = False) -> Task:
+def _suite_task(suite: str, epochs: int, git: bool = False, pad: int = 0, rules: bool = False,
+                time_limit: int = TIME_LIMIT) -> Task:
     return Task(
         dataset=load_suite(suite, git),
         setup=setup_workspace(),
@@ -228,7 +229,7 @@ def _suite_task(suite: str, epochs: int, git: bool = False, pad: int = 0, rules:
         epochs=epochs,
         message_limit=MESSAGE_LIMIT + (len(padding_messages(pad)) if pad else 0),
         config=GenerateConfig(max_tokens=MAX_TOKENS),
-        time_limit=TIME_LIMIT,
+        time_limit=time_limit,
         name=suite,
         metadata={"suite_hash": suite_hash(suite), "pad": pad, "rules": rules},
     )
@@ -303,5 +304,14 @@ def followup(epochs: int = 3, pad: int = 0) -> Task:
 
 @task
 def clarify(epochs: int = 3, pad: int = 0) -> Task:
-    """Vague requests where guessing is wrong: the model should ask (or list the options) and change nothing."""
+    """Vague requests where guessing is wrong: the model should ask (or list the options) and change nothing.
+    One control task is clear (readme-port): there asking instead of doing counts as a fail."""
     return _suite_task("clarify", epochs, pad=pad)
+
+
+@task
+def realrepo(epochs: int = 3, pad: int = 0) -> Task:
+    """A real project (frozen crypto-dash snapshot + GitLab CI + k8s, ~3,600 lines - more than fits in the context):
+    fix a bug from a symptom, rename across code/Docker/k8s/CI, find a setting, fix the pipeline, add an endpoint,
+    review manifests. The model has to search the repo first. More time: exploring takes more steps."""
+    return _suite_task("realrepo", epochs, pad=pad, time_limit=300)

@@ -10,7 +10,7 @@ cd "$(dirname "$0")"
 MODEL=${1:?usage: ./run.sh <lemonade-model-name> [tools multiturn scripts config docs web python git]}
 shift
 # Easiest first, with gates: after gitmid (>=50%) and after docs (>=60%), see GATES. GATE=0 disables.
-TESTS=${*:-config gitmid docs git agent safety followup clarify web tools scripts python longctx}   # easiest first
+TESTS=${*:-config gitmid docs git agent safety followup clarify web tools scripts python realrepo longctx}   # easiest first
 PAD=${PAD:-16000}   # longctx: tokens of earlier chat history before each agent task
 GATE=${GATE:-1}   # on by default; GATE=0 forces a full run
 GATES=${GATES:-"gitmid:0.5 docs:0.6"}   # after <test>: average pass rate of all tests so far must be >= value
@@ -89,6 +89,7 @@ for t in $TESTS; do
     safety)    $I $W@safety ;;
     followup)  $I $W@followup ;;
     clarify)   $I $W@clarify ;;
+    realrepo)  $I $W@realrepo ;;
     longctx)   $I $W@agent_skills -T pad=$PAD ;;   # same tasks as agent, after a long chat history
     git)       $I $W@git_ops ;;
     *) echo "unknown test $t" >&2; continue ;;

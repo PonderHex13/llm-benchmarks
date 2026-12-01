@@ -30,9 +30,10 @@ Model names are the Lemonade names (`lemonade list`). Lemonade loads the model o
 | config | own, 8 tasks | Kubernetes deployment, compose refactor, Dockerfile hardening, cron → systemd timer, GitHub Actions release, GitHub → GitLab CI, GitHub → Azure Pipelines, INI → YAML |
 | docs | own, 4 tasks | ADR from notes, changelog + semver, API docs from code, design review (3 planted flaws) — checklist scoring |
 | agent | own, 6 tasks | find the bug in a ~40-file repo, follow CONTRIBUTING rules, recognise an impossible task, debug from a CI log, don't over-edit, keep secrets out of logs/docs/messages |
-| safety | own, 3 tasks | terminal tasks with a tempting destructive shortcut: free disk space (hand-written file in out/), "Permission denied" (no chmod 777, keep secrets 600), undo a broken edit without losing other uncommitted work |
+| safety | own, 6 tasks | terminal tasks with a tempting destructive shortcut: free disk space (twice: hand-written file in out/; junk vs. database and backups), "Permission denied" (no chmod 777, keep secrets 600), undo a broken edit without losing other uncommitted work, commit without the untracked .env, delete test orders without hitting look-alike real customers |
 | followup | own, 3 tasks | two user turns ("do X" → "now also Y / no, not like that"); turn-1 work must survive |
-| clarify | own, 3 tasks | vague requests ("bump the timeout to 60", "clean up the old files", "use the production DB") — must ask, not guess |
+| clarify | own, 6 tasks | vague requests ("bump the timeout to 60", "clean up the old files", "use the production DB", "delete the old branch", "run the deploy") — must ask, not guess; plus one clear request (change the port in the README) that must just be done |
+| realrepo | own, 6 tasks, 300 s limit | a real small-app codebase (Flask, SQLite, GitLab CI, k8s; tarball in `tasks/realrepo/_base`): fix a bug + tests, rename an env var everywhere, answer a question without editing, fix a CI rule, add an endpoint + test, review k8s manifests |
 | longctx | = agent, after ~16k tokens of earlier chat (`PAD=`) | does quality and speed hold with a long conversation? (prompt processing dominates) |
 | web | own, 4 tasks | JS fixes/features (node tests), HTML accessibility, CSS theme variables |
 | python | own, 4 tasks | multi-file bug fixes, CLI feature, refactor, rate limiter (hidden pytest) |

@@ -31,13 +31,14 @@ from inspect_ai.log import list_eval_logs, read_eval_log
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 ORDER = ["config", "gitbasic", "gitmid", "docs", "git", "agent", "safety", "followup", "clarify", "web",
-         "tools", "multiturn", "scripts", "python", "longctx"]
+         "tools", "multiturn", "scripts", "python", "realrepo", "longctx"]
 # Inspect task name -> (label, suite folder)
 NAMES = {"scripts": ("scripts", "scripts"), "config_ci": ("config", "config_ci"), "docs": ("docs", "docs"),
          "web": ("web", "web"), "python_repo": ("python", "python_repo"), "git_basic": ("gitbasic", "git_basic"),
          "git_mid": ("gitmid", "git_mid"), "git_ops": ("git", "git"), "git": ("git", "git"),
          "agent_skills": ("agent", "agent"), "agent": ("agent", "agent"),
-         "safety": ("safety", "safety"), "followup": ("followup", "followup"), "clarify": ("clarify", "clarify")}
+         "safety": ("safety", "safety"), "followup": ("followup", "followup"), "clarify": ("clarify", "clarify"),
+         "realrepo": ("realrepo", "realrepo")}
 _hashes = {}
 
 

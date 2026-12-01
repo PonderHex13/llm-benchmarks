@@ -12,7 +12,7 @@ env = dict(os.environ, **GIT_ENV, PYTHONPATH=str(ROOT / "harness"),
            PATH=f"{ROOT/'.venv/bin'}:{ROOT/'tools/pwsh'}:{os.environ['PATH']}")
 sel = sys.argv[1] if len(sys.argv) > 1 else ""
 bad = 0
-for d in sorted((ROOT / "tasks").glob("*/*")):
+for d in sorted((ROOT / os.environ.get("TASKS_DIR", "tasks")).glob("*/*")):
     if not (d / "check.py").exists() or not f"{d.parent.name}/{d.name}".startswith(sel):
         continue
     res = {}
