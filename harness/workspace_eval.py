@@ -69,12 +69,15 @@ def load_suite(suite: str, git_note: bool) -> list[Sample]:
     return samples
 
 
+# Bump when a harness change can change results (tools, prompts, limits, scoring). summary.py then marks
+# every older log as stale. Cosmetic changes (comments, docs) don't need a bump.
+HARNESS_VERSION = "3"
+
+
 def suite_hash(suite: str) -> str:
-    """Fingerprint of the suite's tasks and the harness - summary.py marks older logs as stale."""
-    h = hashlib.sha1()
-    files = sorted((TASKS / suite).rglob("*")) + [ROOT / "harness/workspace_eval.py", ROOT / "harness/continue_tools.py",
-                                                  ROOT / "harness/checklib.py"]
-    for p in files:
+    """Fingerprint of the suite's task files + HARNESS_VERSION - summary.py marks older logs as stale."""
+    h = hashlib.sha1(HARNESS_VERSION.encode())
+    for p in sorted((TASKS / suite).rglob("*")):
         if p.is_file() and "__pycache__" not in p.parts:
             h.update(str(p.relative_to(ROOT)).encode())
             h.update(p.read_bytes())

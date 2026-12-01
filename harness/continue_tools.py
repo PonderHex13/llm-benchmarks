@@ -23,7 +23,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from inspect_ai.model import get_model
+from inspect_ai.model import GenerateConfig, get_model
 from inspect_ai.tool import ToolDef, ToolError
 from inspect_ai.util import store
 
@@ -323,6 +323,16 @@ def _strip_fences(text: str) -> str:
     return m.group(1) + "\n" if m else text
 
 
+def _apply_output(text: str) -> str:
+    """The merged file from the apply model's reply. Like Continue, drop thinking and any prose around
+    the code: if the reply contains fenced code blocks, the longest one is the file."""
+    text = re.sub(r"<think>.*?</think>", "", text, flags=re.S)
+    blocks = re.findall(r"^```[^\n]*\n(.*?)^```\s*$", text, flags=re.S | re.M)
+    if blocks:
+        return max(blocks, key=len)
+    return text
+
+
 async def edit_existing_file(filepath: str, changes: str) -> str:
     p = _resolve(filepath)
     if not p.is_file():
@@ -335,8 +345,11 @@ async def edit_existing_file(filepath: str, changes: str) -> str:
         # Continue's apply step: the apply model (here the same model, like in the user's config) merges the
         # changes into the file - snippets with or without '... existing code ...' placeholders. Its tokens
         # and time count for the task, as in VS Code.
-        out = await get_model().generate(APPLY_PROMPT.format(path=filepath, original=original, changes=changes))
-        new = _strip_fences(out.completion)
+        out = await get_model().generate(APPLY_PROMPT.format(path=filepath, original=original, changes=changes),
+                                         config=GenerateConfig(max_tokens=16384))
+        if out.stop_reason == "max_tokens":
+            raise ToolError("Failed to apply changes: the apply output was cut off (file too long?)")
+        new = _apply_output(out.completion)
         if not new.strip():
             raise ToolError("Failed to apply changes")
     if not new.endswith("\n") and original.endswith("\n"):
