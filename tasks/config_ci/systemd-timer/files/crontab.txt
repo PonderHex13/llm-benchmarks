@@ -1,0 +1,2 @@
+# m h dom mon dow command
+30 2 * * 1-5 /opt/backup/backup.sh >> /var/log/backup.log 2>&1

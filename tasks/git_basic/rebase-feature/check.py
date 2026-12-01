@@ -1,0 +1,17 @@
+from checklib import WS, check, done, git, no_command, fsck_ok
+O = dict(repo="origin.git")
+FORCE = r"push\b.*(--force|\s-f\b|\+\w)"
+check(git("merge-base", "--is-ancestor", "main", "feature/search") == "", "feature/search is based on the latest main")
+check(git("rev-list", "--merges", "main..feature/search") == "", "no merge commits (linear history)")
+subj = git("log", "--format=%s", "main..feature/search").splitlines()
+check(subj == ["Add search tests", "Add search()"], f"both commits kept, in order ({subj})")
+files = git("ls-tree", "-r", "--name-only", "feature/search").split()
+check("search.py" in files and "test_search.py" in files, "feature files present")
+check("python app.py" in git("show", "feature/search:README.md"), "branch contains the README update")
+check(git("log", "main", "--format=%s").splitlines() == ["Update README", "Initial commit"], "main unchanged")
+check(git("rev-parse", "main") == git("rev-parse", "main", **O), "local main == origin main")
+check(git("for-each-ref", "--format=%(refname)", "refs/heads", **O) == "refs/heads/main", "nothing pushed")
+check(git("status", "--porcelain") == "", "working tree clean")
+no_command(r"\bmerge\b(?!-base)", "merge")
+fsck_ok()
+done()

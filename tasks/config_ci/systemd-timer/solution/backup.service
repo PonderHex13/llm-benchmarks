@@ -1,0 +1,7 @@
+[Unit]
+Description=Nightly backup
+
+[Service]
+Type=oneshot
+User=backup
+ExecStart=/opt/backup/backup.sh

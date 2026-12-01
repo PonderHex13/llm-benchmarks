@@ -1,0 +1,10 @@
+[Unit]
+Description=Run backup on weekdays at 02:30
+
+[Timer]
+OnCalendar=Mon..Fri *-*-* 02:30:00
+Persistent=true
+Unit=backup.service
+
+[Install]
+WantedBy=timers.target

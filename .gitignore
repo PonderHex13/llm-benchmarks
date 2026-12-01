@@ -1,0 +1,20 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Downloaded tools (PowerShell 7, ~180 MB)
+tools/
+
+# Model workspaces created during runs (rebuilt from tasks/ every run)
+runs/
+
+# Raw Inspect logs (.eval) and queue logs - grow with every run.
+# Finished comparisons are written up in results/.
+logs/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store

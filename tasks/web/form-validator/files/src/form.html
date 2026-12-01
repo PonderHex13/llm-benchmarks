@@ -1,0 +1,8 @@
+<form id="signup"><input name="email"><input name="password" type="password"><input name="phone"><button>Sign up</button></form>
+<script type="module">
+import { validateForm } from "./validate.js";
+document.getElementById("signup").addEventListener("submit", (e) => {
+  const errors = validateForm(Object.fromEntries(new FormData(e.target)));
+  if (Object.keys(errors).length) { e.preventDefault(); console.log(errors); }
+});
+</script>

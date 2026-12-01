@@ -1,0 +1,8 @@
+services:
+  api:
+    image: ghcr.io/acme/api:2.4.1
+    ports: ["8000:8000"]
+    environment:
+      LOG_LEVEL: info
+      API_URL: https://api.acme.example
+      DB_PASSWORD: s3cr3t-Pa55

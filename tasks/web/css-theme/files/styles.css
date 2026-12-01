@@ -1,0 +1,34 @@
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: #ffffff;
+  color: #1f2328;
+}
+
+a {
+  color: #0969da;
+}
+
+.card {
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  padding: 16px;
+  background: white;
+}
+
+.card .meta {
+  color: #656d76;
+  font-size: 0.875rem;
+}
+
+.button {
+  background: #0969da;
+  color: #ffffff;
+  border: 1px solid #0969da;
+  padding: 6px 12px;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid #D0D7DE;
+}

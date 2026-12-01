@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Acme Books</title>
+</head>
+<body>
+  <header>
+    <img src="logo.svg" class="logo">
+    <h1>Acme Books</h1>
+  </header>
+  <main>
+    <h4>Staff picks</h4>
+    <ul class="books">
+      <li>Dune <a href="/books/dune">Read more</a></li>
+      <li>Neuromancer <a href="/books/neuromancer">Read more</a></li>
+    </ul>
+    <img src="divider.png" class="divider">
+    <h4>Newsletter</h4>
+    <form id="newsletter">
+      <input type="text" id="name" name="name" placeholder="Your name">
+      <input type="email" id="email" name="email" placeholder="Email">
+      <select id="topic" name="topic">
+        <option>Sci-fi</option>
+        <option>Fantasy</option>
+      </select>
+      <textarea id="note" name="note"></textarea>
+      <div class="btn" onclick="subscribe()">Subscribe</div>
+    </form>
+    <div class="btn secondary" onclick="window.print()">Print this page</div>
+  </main>
+</body>
+</html>

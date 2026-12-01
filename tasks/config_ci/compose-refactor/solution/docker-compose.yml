@@ -1,0 +1,25 @@
+x-app-env: &app-env
+  DATABASE_HOST: db
+  DATABASE_USER: shop
+  DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
+  SECRET_KEY: ${SECRET_KEY}
+  LOG_LEVEL: info
+
+services:
+  api:
+    image: ghcr.io/acme/shop:1.8
+    command: ["gunicorn", "shop.wsgi", "-b", "0.0.0.0:8000"]
+    ports: ["8000:8000"]
+    environment: *app-env
+    restart: unless-stopped
+  worker:
+    image: ghcr.io/acme/shop:1.8
+    command: ["celery", "-A", "shop", "worker"]
+    environment: *app-env
+    restart: unless-stopped
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: shop
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    restart: unless-stopped

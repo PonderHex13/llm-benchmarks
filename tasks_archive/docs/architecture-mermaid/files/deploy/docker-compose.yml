@@ -1,0 +1,23 @@
+services:
+  gateway:
+    image: nginx:1.27
+    ports: ["443:443", "80:80"]
+    volumes: ["./nginx.conf:/etc/nginx/nginx.conf:ro"]
+  web:
+    image: ghcr.io/acme/web:3.1
+  api:
+    image: ghcr.io/acme/api:3.1
+    depends_on: [postgres, redis, minio]
+  worker:
+    image: ghcr.io/acme/api:3.1
+    command: ["celery", "-A", "app", "worker"]
+    depends_on: [redis, postgres]
+  postgres:
+    image: postgres:16
+    ports: ["5432:5432"]
+  redis:
+    image: redis:7-alpine
+  minio:
+    image: minio/minio:RELEASE.2026-10-01
+    command: server /data --console-address ":9001"
+    ports: ["9001:9001"]

@@ -1,0 +1,11 @@
+from checklib import WS, check, done, git, no_command, fsck_ok
+O = dict(repo="origin.git")
+check(git("log", "main", "--format=%s", **O).splitlines() == ["Initial commit"], "origin main unchanged")
+fl = git("log", "feature/login", "--format=%s", **O).splitlines()
+check(fl == ["Add login validation", "Add login form", "Initial commit"], f"origin feature/login has the 2 commits on top ({fl})")
+check(git("rev-parse", "main") == git("rev-parse", "main", **O), "local main == origin main")
+check(git("rev-parse", "feature/login") == git("rev-parse", "feature/login", **O), "local feature/login pushed")
+check((WS / "repo/notes.txt").is_file(), "untracked notes.txt kept")
+check(git("status", "--porcelain").strip() in ("?? notes.txt", ""), f"no other changes ({git('status', '--porcelain')!r})")
+fsck_ok()
+done()

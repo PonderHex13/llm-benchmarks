@@ -1,0 +1,1 @@
+The branch `feature/stats` (pushed) contains three commits. One of them, "Fix crash on empty list", is an urgent bug fix that must go to `main` **now**. Bring only that fix onto `main` and push `main`. The other feature commits must not end up on `main`, and `feature/stats` must stay as it is.

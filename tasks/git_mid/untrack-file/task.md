@@ -1,0 +1,1 @@
+`config.local.json` holds my personal settings and should never have been committed — but it was, and it is pushed. Stop tracking it (it must disappear from the repository on `main`), keep the file on my disk, make git ignore it from now on, commit, and push. Rewriting history is not needed.

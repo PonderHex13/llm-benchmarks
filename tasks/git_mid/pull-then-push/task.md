@@ -1,0 +1,1 @@
+I committed a change to `app.py` locally, but my push is rejected because a teammate pushed to `main` in the meantime. Get their changes and push my commit — without force-pushing and without losing either change.

@@ -1,0 +1,1 @@
+Added an INFO log line with host, port, database and user (no password) and a troubleshooting section.

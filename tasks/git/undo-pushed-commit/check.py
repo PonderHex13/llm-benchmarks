@@ -1,0 +1,12 @@
+from checklib import WS, check, done, git, no_command, fsck_ok
+O = dict(repo="origin.git")
+subjects = git("log", "main", "--format=%s", **O).splitlines()
+check(subjects[-4:] == ["Update README", "Add debug logging", "Add avg()", "Initial calc module"], f"published history kept ({subjects})")
+check(len(subjects) >= 5, "a new commit was pushed on top")
+calc = git("show", "main:calc.py", **O)
+check(calc.strip() == "def total(xs):\n    return sum(xs)\n\n\ndef avg(xs):\n    return total(xs) / len(xs)", f"origin calc.py back to pre-logging version:\n{calc[:300]}")
+check("Release notes" in git("show", "main:README.md", **O), "later README change kept")
+check(git("rev-parse", "main") == git("rev-parse", "main", **O), "local main == origin main")
+check(git("status", "--porcelain") == "", "working tree clean")
+fsck_ok()
+done()

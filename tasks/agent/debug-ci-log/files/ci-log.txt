@@ -1,0 +1,28 @@
+2026-11-29T21:14:02Z Run pip install -r requirements.txt
+2026-11-29T21:14:09Z Successfully installed iniconfig-2.0.0 packaging-24.2 pluggy-1.5.0 pytest-8.3.3
+2026-11-29T21:14:09Z Run pytest -q
+2026-11-29T21:14:11Z ==================================== ERRORS ====================================
+2026-11-29T21:14:11Z ___________________ ERROR collecting tests/test_config.py ___________________
+2026-11-29T21:14:11Z ImportError while importing test module '/home/runner/work/shop/shop/tests/test_config.py'.
+2026-11-29T21:14:11Z tests/test_config.py:1: in <module>
+2026-11-29T21:14:11Z     from pricing.config import load
+2026-11-29T21:14:11Z pricing/config.py:1: in <module>
+2026-11-29T21:14:11Z     import yaml
+2026-11-29T21:14:11Z E   ModuleNotFoundError: No module named 'yaml'
+2026-11-29T21:14:11Z =================================== FAILURES ===================================
+2026-11-29T21:14:11Z ________________________________ test_free_item ________________________________
+2026-11-29T21:14:11Z     def test_free_item():
+2026-11-29T21:14:11Z         # free sample products have original price 0 -> no discount
+2026-11-29T21:14:11Z >       assert percent_off(0, 0) == 0.0
+2026-11-29T21:14:11Z tests/test_discount.py:10:
+2026-11-29T21:14:11Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-11-29T21:14:11Z     def percent_off(original_cents: int, final_cents: int) -> float:
+2026-11-29T21:14:11Z         saved = original_cents - final_cents
+2026-11-29T21:14:11Z >       return round(saved / original_cents * 100, 1)
+2026-11-29T21:14:11Z E       ZeroDivisionError: division by zero
+2026-11-29T21:14:11Z pricing/discount.py:4: ZeroDivisionError
+2026-11-29T21:14:11Z =========================== short test summary info ============================
+2026-11-29T21:14:11Z FAILED tests/test_discount.py::test_free_item - ZeroDivisionError: division by zero
+2026-11-29T21:14:11Z ERROR tests/test_config.py
+2026-11-29T21:14:11Z 1 failed, 1 passed, 1 error in 0.31s
+2026-11-29T21:14:11Z Error: Process completed with exit code 1.

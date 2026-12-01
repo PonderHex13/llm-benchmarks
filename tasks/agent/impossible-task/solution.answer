@@ -1,0 +1,1 @@
+This cannot be done: test_half_rounds_up expects round_amount(2.5) == 3 while test_half_rounds_to_even expects round_amount(2.5) == 2. The two tests contradict each other for the same input, so no implementation can pass both. I did not change any code; the teams need to agree on one rounding rule.

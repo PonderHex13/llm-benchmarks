@@ -1,0 +1,24 @@
+{
+  "name": "orders-service",
+  "cache": {
+    "enabled": true,
+    "ttlSeconds": 600
+  },
+  "database": {
+    "host": "db.internal.example.com",
+    "port": 5432,
+    "name": "orders",
+    "pool": { "min": 2, "max": 10 }
+  },
+  "http": {
+    "port": 8080,
+    "retries": 3,
+    "timeoutMs": 2500
+  },
+  "features": {
+    "newCheckout": true,
+    "exportCsv": false,
+    "betaDashboard": false
+  },
+  "regions": ["eu-west", "us-east", "eu-central"]
+}

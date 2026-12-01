@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Acme Books</title>
+</head>
+<body>
+  <header>
+    <img src="logo.svg" class="logo" alt="Acme Books">
+    <h1>Acme Books</h1>
+  </header>
+  <main>
+    <h2>Staff picks</h2>
+    <ul class="books">
+      <li>Dune <a href="/books/dune" aria-label="Read more about Dune">Read more</a></li>
+      <li>Neuromancer <a href="/books/neuromancer" aria-label="Read more about Neuromancer">Read more</a></li>
+    </ul>
+    <img src="divider.png" class="divider" alt="">
+    <h2>Newsletter</h2>
+    <form id="newsletter">
+      <label for="name">Name</label>
+      <input type="text" id="name" name="name" placeholder="Your name">
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" placeholder="Email">
+      <label for="topic">Topic</label>
+      <select id="topic" name="topic">
+        <option>Sci-fi</option>
+        <option>Fantasy</option>
+      </select>
+      <label for="note">Note</label>
+      <textarea id="note" name="note"></textarea>
+      <button type="button" class="btn" onclick="subscribe()">Subscribe</button>
+    </form>
+    <button type="button" class="btn secondary" onclick="window.print()">Print this page</button>
+  </main>
+</body>
+</html>

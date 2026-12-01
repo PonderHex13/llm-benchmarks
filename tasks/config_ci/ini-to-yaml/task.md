@@ -1,0 +1,1 @@
+We are replacing `settings.ini` with `settings.yaml`. Create `settings.yaml` containing the same settings, following the structure and type rules described in `README.md`. Do not delete `settings.ini` yet.
