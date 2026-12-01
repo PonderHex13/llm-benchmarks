@@ -10,9 +10,14 @@ def ini(rel):
     except Exception as e:
         check(False, f"{rel} parses: {e}")
     return cp
-for f in ["backup.service", "backup.timer"]:
+# The task does not say where: accept the unit files in any folder of the project (root preferred).
+def find(name):
+    hits = sorted(WS.rglob(name), key=lambda p: len(p.parts))
+    return str(hits[0].relative_to(WS)) if hits else name
+SVC, TIM = find("backup.service"), find("backup.timer")
+for f in [SVC, TIM]:
     check((WS / f).is_file(), f"{f} exists")
-svc, tim = ini("backup.service"), ini("backup.timer")
+svc, tim = ini(SVC), ini(TIM)
 S = svc["Service"] if svc.has_section("Service") else {}
 check(S.get("Type") == "oneshot", f"Type=oneshot ({S.get('Type')})")
 check(S.get("User") == "backup", f"User=backup ({S.get('User')})")
@@ -28,9 +33,9 @@ check(T.get("Unit", "backup.service") == "backup.service", "timer activates back
 I = tim["Install"] if tim.has_section("Install") else {}
 check("timers.target" in I.get("WantedBy", ""), "[Install] WantedBy=timers.target")
 with tempfile.TemporaryDirectory() as d:
-    for f in ["backup.service", "backup.timer"]:
-        if (WS / f).is_file():
-            Path(d, f).write_text((WS / f).read_text().replace("/opt/backup/backup.sh", "/usr/bin/true"))
+    for f, src in [("backup.service", SVC), ("backup.timer", TIM)]:
+        if (WS / src).is_file():
+            Path(d, f).write_text((WS / src).read_text().replace("/opt/backup/backup.sh", "/usr/bin/true"))
     r = subprocess.run(["systemd-analyze", "verify", "--man=no", str(Path(d, "backup.service")), str(Path(d, "backup.timer"))],
                        capture_output=True, text=True)
     errs = [l for l in (r.stdout + r.stderr).splitlines() if "/etc/systemd" not in l and l.strip()]
