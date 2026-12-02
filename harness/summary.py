@@ -1,4 +1,5 @@
-"""Summarise results: one row per test (latest log of each), per model.
+"""Summarise results: one row per test, per model. Runs of a test are combined when they used the same
+tasks, harness version and task options as the latest run (older or different runs are ignored).
 
 usage: .venv/bin/python harness/summary.py [logs/<model> | logs] [--tasks] [--markdown]
 
@@ -6,7 +7,7 @@ Columns
   pass      share of runs where the task was fully solved (BFCL: share of correct samples)
   quality   share of individual checks passed (partial credit); BFCL = same as pass
   stable    tasks solved in ALL runs / number of tasks (needs epochs > 1)
-  min       wall-clock minutes for the whole test
+  min       wall-clock minutes for the whole test (average over the combined runs)
   s/task    average seconds per task run - what you actually wait for in Continue
   s/pass    total seconds / solved tasks - speed and quality in one number (lower is better)
   tok/task  output tokens per task run (incl. thinking) - a fast model that needs many tokens is still slow
@@ -69,20 +70,22 @@ def is_pass(score):
 
 def summarise(d: Path):
     """Returns {label: row dict} and {label: {task: [marks]}} and {label: {task: first failure}}."""
-    latest = {}
+    found = defaultdict(list)
     for info in list_eval_logs(str(d)):
         log = read_eval_log(info, header_only=True)
         if log.status != "success" or not log.results:
             continue
-        k = label(log)
-        if k not in latest or log.eval.created > latest[k].eval.created:
-            latest[k] = log
+        found[label(log)].append(log)
     rows, grids, reasons = {}, {}, {}
     for k in ORDER:
-        if k not in latest:
+        if k not in found:
             continue
-        log = read_eval_log(latest[k].location)
-        samples = log.samples or []
+        last = max(found[k], key=lambda l: l.eval.created)
+        same = lambda l: ((l.eval.metadata or {}).get("suite_hash") == (last.eval.metadata or {}).get("suite_hash")
+                          and l.eval.task_args == last.eval.task_args)
+        runs = [read_eval_log(l.location) for l in sorted(found[k], key=lambda l: l.eval.created) if same(l)]
+        log = runs[-1]
+        samples = [s for r in runs for s in (r.samples or [])]
         per_task, why = defaultdict(list), {}
         quality, secs, outtok = [], [], []
         terr = lim = errs = 0
@@ -116,8 +119,8 @@ def summarise(d: Path):
         passes = sum(m == "+" for v in per_task.values() for m in v)
         epochs = max((len(v) for v in per_task.values()), default=1)
         stable = sum(all(m == "+" for m in v) for v in per_task.values())
-        t0, t1 = log.stats.started_at, log.stats.completed_at
-        mins = (datetime.fromisoformat(t1) - datetime.fromisoformat(t0)).total_seconds() / 60 if t0 and t1 else 0
+        mins = st.mean((datetime.fromisoformat(r.stats.completed_at) - datetime.fromisoformat(r.stats.started_at))
+                       .total_seconds() / 60 for r in runs if r.stats.started_at and r.stats.completed_at) if runs else 0
         rows[k] = dict(
             stale=is_stale(log), pass_=passes / n if n else 0, quality=st.mean(quality) if quality else 0,
             stable=f"{stable}/{len(per_task)}" if epochs > 1 else "-", mins=mins,
@@ -125,7 +128,7 @@ def summarise(d: Path):
             tok_task=st.mean(outtok) if outtok else 0,
             pp=pp_n / pp_ms * 1000 if pp_ms else 0, gen=gen_n / gen_ms * 1000 if gen_ms else 0,
             ttft=pp_ms / replies / 1000 if replies else 0,
-            toolerr=terr / n if n else 0, limit=lim, errors=errs, passes=passes, n=n, secs=sum(secs))
+            toolerr=terr / n if n else 0, limit=lim, errors=errs, passes=passes, n=n, secs=sum(secs), runs=len(runs))
         if k not in ("tools", "multiturn"):
             grids[k] = per_task
             reasons[k] = why
