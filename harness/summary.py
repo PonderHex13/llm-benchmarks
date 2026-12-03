@@ -15,7 +15,8 @@ Columns
   gen t/s   generation speed (llama.cpp timings)
   ttft      average seconds until the first token of a reply (prompt processing time)
   toolerr   failed tool calls (bad edits, wrong args...) per run
-  limit     runs cut off by the message/time limit (loops, endless thinking)
+  limit     runs cut off by the message/time limit (loops, endless thinking), or failed runs whose last reply
+            hit the per-reply token cap (MAX_TOKENS) - the model ran out mid-thought, often with an empty reply
   errors    runs that crashed (server error, timeout) - counted as fails
 A '*' after a test name: the log is STALE - tasks or harness changed since it ran (re-run that test).
 --tasks     adds a grid per task: one mark per run (+ pass, - fail, ! cut off by limit, E error).
@@ -96,11 +97,13 @@ def summarise(d: Path):
             ok = bool(sc and is_pass(sc))
             meta = (sc.metadata or {}) if sc else {}
             quality.append(meta["checks_passed"] / meta["checks_total"] if meta.get("checks_total") else float(ok))
-            mark = "+" if ok else ("E" if s.error else ("!" if s.limit else "-"))
+            capped = not ok and not s.limit and s.output is not None and s.output.stop_reason == "max_tokens"
+            mark = "+" if ok else ("E" if s.error else ("!" if s.limit or capped else "-"))
             per_task[s.id].append(mark)
             if not ok and s.id not in why:
                 fails = [x[6:] for x in ((sc.explanation if sc else "") or "").splitlines() if x.startswith("FAIL")]
-                why[s.id] = (f"cut off ({s.limit.type} limit) " if s.limit else "") + (fails[0][:90] if fails else "")
+                cut = f"cut off ({s.limit.type} limit) " if s.limit else ("cut off (reply token cap) " if capped else "")
+                why[s.id] = cut + (fails[0][:90] if fails else "")
             errs += s.error is not None
             secs.append(s.total_time or 0)
             outtok.append(sum((u.output_tokens or 0) for u in (s.model_usage or {}).values()))
@@ -114,7 +117,7 @@ def summarise(d: Path):
                         gen_ms += t.get("predicted_ms", 0)
                         replies += 1
             terr += sum(1 for m in s.messages if m.role == "tool" and getattr(m, "error", None))
-            lim += s.limit is not None
+            lim += s.limit is not None or capped
         n = len(samples)
         passes = sum(m == "+" for v in per_task.values() for m in v)
         epochs = max((len(v) for v in per_task.values()), default=1)

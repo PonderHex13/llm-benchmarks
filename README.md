@@ -82,7 +82,7 @@ pass (fully solved runs) · quality (share of individual checks passed) · stabl
 min · **s/task** (average wait per task) · **s/pass** (seconds per solved task: speed and quality in one number) ·
 **tok/task** (output tokens incl. thinking — fast generation does not help if a model needs many tokens) ·
 pp t/s / gen t/s (prompt-processing / generation speed from llama.cpp) · ttft (seconds to first token) ·
-failed tool calls · runs cut off by limits. A `*` marks a stale result: the suite or harness changed since it ran.
+failed tool calls · runs cut off by limits (time, messages, or a failed run whose last reply hit the 4096-token reply cap). A `*` marks a stale result: the suite or harness changed since it ran.
 
 ## Task policy
 
